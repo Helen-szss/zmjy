@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支线章节详情 - 管理局档案</title>
+    <style>
+        @font-face {
+            font-family: 'No226';
+            src: url('No.226-ShangShouJiJiaTi-2.ttf') format('truetype');
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'ZiTiGuanCuoJueKongJianTi';
+            src: url('ZiTiGuanCuoJueKongJianTi-2.ttf') format('truetype');
+            font-display: swap;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'No226', 'Microsoft YaHei', sans-serif;
+        }
+
+        html, body {
+            min-height: 100%;
+            color: #d8e4ff;
+            background: #080a0d;
+        }
+
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('Black 03.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: hue-rotate(170deg) saturate(78%) brightness(38%) blur(1px);
+            opacity: 0.62;
+            transform: scale(1.03);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(49, 92, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(49, 92, 255, 0.06) 1px, transparent 1px),
+                radial-gradient(circle at 50% 20%, rgba(49, 92, 255, 0.09), transparent 45%);
+            background-size: 30px 30px, 30px 30px, auto;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 52px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 28px;
+            background: rgba(0, 0, 0, 0.82);
+            border-bottom: 2px solid #315cff;
+            color: #315cff;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            z-index: 10;
+        }
+
+        .blink-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 10px;
+            border-radius: 50%;
+            background: #ff003c;
+            animation: blink 1s infinite;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 66px;
+            left: 24px;
+            z-index: 10;
+            color: #9eb7ff;
+            text-decoration: none;
+            font-size: 1.55rem;
+            font-weight: 700;
+        }
+
+        .back-link:hover { color: #315cff; }
+
+        .reader {
+            position: relative;
+            z-index: 2;
+            width: min(860px, calc(100% - 80px));
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 96px 0 64px;
+        }
+
+        .chapter-header {
+            padding: 26px 34px 24px;
+            border-left: 3px solid #315cff;
+            border-bottom: 1px solid rgba(49, 92, 255, 0.32);
+            background: rgba(5, 12, 14, 0.72);
+        }
+
+        .chapter-meta {
+            margin-bottom: 10px;
+            color: #8ea8ff;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+        }
+
+        .chapter-title {
+            color: #eef3ff;
+            font-size: clamp(1.55rem, 4vw, 2.45rem);
+            font-weight: 300;
+            line-height: 1.25;
+            letter-spacing: 1px;
+        }
+
+        .chapter-record {
+            display: flex;
+            gap: 22px;
+            margin-top: 14px;
+            color: #9ab0e8;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+        }
+
+        .article {
+            min-height: 520px;
+            margin-top: 18px;
+            padding: 42px 34px;
+            border: 1px solid rgba(49, 92, 255, 0.24);
+            background: rgba(5, 8, 11, 0.82);
+        }
+
+        .article-placeholder {
+            min-height: 430px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #8fa5dd;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .placeholder-mark {
+            width: 56px;
+            height: 2px;
+            margin-bottom: 18px;
+            background: #315cff;
+            box-shadow: 18px 0 0 rgba(49, 92, 255, 0.28);
+        }
+
+        .article-placeholder p { font-size: 0.86rem; }
+
+        .article-body {
+            font-family: 'ZiTiGuanCuoJueKongJianTi', 'Microsoft YaHei', sans-serif !important;
+            color: #dce6ff;
+            font-size: 1.05rem;
+            font-weight: 100;
+            line-height: 2;
+            letter-spacing: 0.35px;
+            text-shadow: 0 0 0.25px currentColor;
+        }
+
+        .article-body:empty { display: none; }
+
+        .article-body p {
+            font-family: 'ZiTiGuanCuoJueKongJianTi', 'Microsoft YaHei', sans-serif !important;
+            margin-bottom: 1.35em;
+            text-indent: 2em;
+        }
+
+        .article-controls {
+            display: flex;
+            margin-top: 18px;
+            gap: 12px;
+        }
+
+        .article-control {
+            min-width: 110px;
+            min-height: 38px;
+            border: 1px solid rgba(49, 92, 255, 0.32);
+            background: rgba(49, 92, 255, 0.08);
+            color: #b7c8f7;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+        }
+
+        .article-control:hover {
+            border-color: #6d8dff;
+            background: rgba(73, 110, 255, 0.16);
+            color: #f0f5ff;
+        }
+
+        #nextChapter { margin-left: auto; }
+
+        .article-control.hidden { display: none; }
+
+        @keyframes blink { 50% { opacity: 0.35; } }
+
+        @media (max-width: 760px) {
+            .top-bar {
+                height: 48px;
+                padding: 0 12px;
+                font-size: 0.68rem;
+                letter-spacing: 1px;
+            }
+
+            .top-bar div:last-child {
+                max-width: 48%;
+                text-align: right;
+            }
+
+            .back-link { top: 58px; left: 12px; }
+
+            .reader {
+                width: calc(100% - 24px);
+                padding-top: 86px;
+            }
+
+            .chapter-header { padding: 22px 18px; }
+
+            .chapter-record {
+                flex-wrap: wrap;
+                gap: 8px 16px;
+            }
+
+            .article { padding: 28px 18px; }
+            .article-placeholder { min-height: 360px; }
+            .article-body { font-size: 0.98rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div><span class="blink-dot"></span>SYSTEM ONLINE // 权限已通过</div>
+        <div id="statusUser">USER: LOADING... // 剩余寿命: 100% (安全)</div>
+    </div>
+
+    <a class="back-link" href="side-story.html" aria-label="返回支线目录" title="返回支线目录">&lt;&lt;</a>
+
+    <main class="reader">
+        <header class="chapter-header">
+            <div id="chapterMeta" class="chapter-meta">支线档案 / 支线剧情</div>
+            <h1 id="chapterTitle" class="chapter-title">章节标题</h1>
+            <div class="chapter-record">
+                <span id="chapterStatus">状态：未记录</span>
+                <span>档案编号：<span id="chapterCode">---</span></span>
+            </div>
+        </header>
+
+        <article class="article" aria-live="polite">
+            <div id="articleBody" class="article-body"></div>
+            <div id="articlePlaceholder" class="article-placeholder">
+                <span class="placeholder-mark"></span>
+                <p>正文记录待录入</p>
+            </div>
+        </article>
+
+        <nav class="article-controls" aria-label="章节切换">
+            <a id="prevChapter" class="article-control hidden" href="#">上一章</a>
+            <a id="nextChapter" class="article-control hidden" href="#">下一章</a>
+        </nav>
+    </main>
+
+    <script>
+        const chapters = [
+            { slug: 'side-1', title: '落锁的剧院', section: '支线剧情' },
+            { slug: 'side-2', title: '第二生', section: '支线剧情' },
+            { slug: 'side-3', title: '血玫瑰', section: '支线剧情' }
+        ];
+
+        const articleContents = {
+            'side-1': `　　“阿渡。”
+　　争渡听到声音，踉踉跄跄地从屋外跑了进来，他的手已经在发生异变了，指甲长了不少，像是某种猛兽的爪子，他跪坐到床边，双手小心翼翼地搭上去，一眨不眨地盯着床上的人。
+　　“怎么看起来这么可怜？”
+　　争渡急忙比划着，因为手部的异变，他的动作看起来越发凌乱了。
+　　“你讲得好快，我的手语还不太好啊……”而且我不太看得清了——他没有说，菲尼克斯伸出一只手，上面遍布黑色的裂纹，像是一碰即碎的瓷器，他揉了揉争渡的脑袋，“我知道你把外面的裂隙怪物都清理干净了，我昨夜睡得很安稳，谢谢。”
+　　争渡小心翼翼的拿下菲尼克斯的手，捧在自己手心里，不让爪子碰到他，然后一点一点地，贴到自己脸颊上。
+　　他的眼眶有些红了，菲尼克斯身上的裂痕在这几天里越来越多了，他几乎找不到一块完整的皮肤——他去管理局求助过，但唯二有能力治这种病的人都已经死了：晟在被抓去时铸厂的路上用自己的武器自杀了；浔假意投诚，取得信任后制造了一场盛大的爆炸，和其余二十八个实验体同归于尽了。
+　　“你怎么异变得这么快，”菲尼克斯流泪了，泪水从他的眼角流下，渗入了裂痕里。
+　　“对不起。”他说。
+　　“是我连累了你。”
+　　争渡用力摇着头，手上着急忙慌地比划着“菲尼克斯永远不会是累赘”这句话。
+　　“阿渡，”菲尼克斯抬了抬手指，“帮我、帮我打开床头柜第一层抽屉，有一个小盒子，拿出来、打开它。”
+　　争渡照做，却发现那个红绒布的小盒子里安安静静地躺着两枚素银戒指，他惊愕地看向菲尼克斯。
+　　“我们认识十九年了，我还没送过你什么像样的礼物，戒指是我自己做的，有点太简陋了。”他的泪水涌得更凶了，“抱歉，那时我已经不太拿得稳刻刀了——早知道，早知道就早点做了。”
+　　其实不止十九年了——争渡想，在我还是909渡时，我就见过你、爱上你了。
+　　但他没说，因为这句话太长了，菲尼克斯看不懂。他只是露出了一抹笑容，手上缓缓比划着：
+　　“只要是菲尼克斯送的都是最好的，我很喜欢。”
+　　“是吗，那太好了，可以戴上吗，也帮我戴一下。”
+　　口径小一点的那枚严丝合缝地戴在了菲尼克斯的无名指上，可另一枚却因为争渡高度异变的手指而卡在了第一个指节上，但没关系，他找来了一根素银链条，将戒指变成了一根项链戴在脖子上。
+　　做完这一切，争渡却看到菲尼克斯脖颈处掉落了一个碎片，他愈发不安了起来，问道：“菲尼克斯，你要离开了吗？”
+　　“或许吧，只是有点可惜，我还没听过你的声音，那瓶药是不是很苦？”见争渡摇头，他也没再执着于这个问题，只是招招手，“我学会了一句话——”
+　　他伸出那双布满裂纹的手，先是指向自己，然后左手握拳伸出大拇指，右手抚过拇指指背，最后指向争渡——
+　　“我爱你。”
+　　争渡感到一阵眩晕，接着就是无法摆脱的困意，他意识到是菲尼克斯对自己使用了他的模因能力。
+　　泪水夺眶而出，他拼命摇着头，似乎在祈求对方不要这么做，手上动作也一刻不停，可眼前还是不可避免地一点点昏暗下去。
+　　“求你了菲尼克斯，我不想睡，让我最后、最后再陪你一会儿，别这么做好不好——”
+　　“睡吧，”菲尼克斯呢喃道，“我的死状太可怖了，还是给你留下一点美好的印象吧。”
+　　“我「看到」我们会在新世界重逢……所以，阿渡，不要难过——”
+
+　　自那天起，再没有别人踏足锁孔剧院，因为异常能量在短短几天内呈指数型攀升，那里被列为了灾难地区。可是也有人说，只要不提到当年那位剧院老板的事，这位时蚀者不会有任何伤人的意图，只是呆呆的坐在剧院门前，抱着一把一人高的镰刀，手里捏着一枚再朴素不过的素银戒指，一动不动。
+
+　　菲尼克斯不曾告诉争渡，在他真正爱上争渡的那一天，他脑海中所有有关爱情的记忆便清晰明了起来，他再也没有弄混过争渡与其他人。
+　　故而他也很清楚，争渡是他第一个，也是唯一一个爱人。
+　　而争渡也不曾告诉菲尼克斯，在时铸厂以菲尼克斯做要挟逼迫他喝下那瓶哑药时，他开口说话了，说出了他此生最后一个能够生效的“谶言”：
+　　“我会守护菲尼克斯直到生命尽头，无论我变成什么样子，就算是时蚀者——这是我的本能。”`,
+            'side-2': `“所以，竺口中的那个墓碑，只有他自己能看到？”
+    离跟在菲尼克斯身后，走进锁孔剧院，说起来，看它内部装潢，不像是什么看戏的地方，反而像是……某个中世纪古堡。
+    “这就是锁孔剧院的特点了，每个人的经历不同，进入剧院的钥匙也不同，同理，也会观看到完全不同的‘戏目’。”菲尼克斯解释道。
+    “是戏目，还是不知从何而来的记忆——算了，据我所知，作为锁孔剧院的主人，如果未经你同意，我们就算是耗费再多的力气，也看不到一场戏。”
+    “受人所托，我看那女人快要死了，就答应下来了，免费放几场戏，不算亏本。”
+    “受人所托？还有，谁快死了，等等，你——”
+    菲尼克斯在离的眼前骤然消失，剧院陷入一片黑暗，此时此刻，只剩下离和房间正中央的镜子。
+    “我也入戏了……”
+    早从一开始，离看到的古堡是假、菲尼克斯是假，她所看到的一切都是假的。
+    “那么，引我入戏的钥匙是什么？”离喃喃道。
+    她想起刚刚唤醒竺时，抬头环顾了一下四周，看到剧院门前立了一面镜子，足足一人高——
+    “镜子……”
+    咔——碎裂的声音在耳边炸开，离猛地回头，却看见那面镜子自其中央四分五裂，一只惨白的手从中探出来，而后，她看见了自己的脸。
+    不，不对，这不是我。离有些惊愕地看着镜中人。我从没有过这样……提线木偶般的眼神。
+    “原来，她真的成功了。”镜中人说。
+    离不敢应答，仍保持着警惕。
+    “你……很好，”镜中人似乎不在意离的沉默，继续说道，“我做了太多错事，杀了数不尽的无辜者，我杀死了我的搭档，杀死了昔日的友人，也……杀死了我自己。”
+    “临死前，我听到她说，她有办法将一切推翻重来，没想到竟是真的。”
+    离的脑海中涌入了大量本不属于她的记忆，她看到竺吞下了一枚银质十字架，然后整个人化为了灰烬；她看到月的半边身子被生生削去，仅剩的左臂还紧紧地抱着面前人，而后挥刀者跪倒在地，失声痛哭；她看到了卡西亚女士温柔而沉静的双眸，一字一句对着眼前人许下来世的承诺——而这些“戏目”的主人公，是她。
+    戏目、记忆……
+    是……
+    “是你？！”离猛地抬头，看向这个面容与自己如出一辙的镜中人。
+    “是我，也是你。”镜中人抚上离的脸庞，“我……不记得自己叫什么了，时铸厂的人称呼我为‘离火’——但你不要成为我，不要成为离火。”
+    这场戏快要落幕了，镜中人的身影逐渐变得模糊不清，离听到她说：
+    “初次见面，还有，好久不见——”
+    “我的第二生。”`,
+            'side-3': `　　“哥哥，我的、哥哥，在哪……”
+　　
+　　“CF-4366血玫瑰战斗状态稳定，击杀CF-5421蝶茧，总计用时一分十九秒，战斗水准评估为优。”
+　　研究员抬头看了一眼，笼中除去那个少女，只剩一个已经浑身长满黑玫瑰，已经看不出人形的干尸了。
+　　“和那个叛徒比起来呢？”
+　　“经战斗数据比对，大概达到了她的百分之七十五。”
+　　“那就继续。”
+　　“可是，”研究员跟在领导身后，“CF-4366的服从性很差，她的实力越强，我们会更加难以掌控的——”
+　　“那又如何，”他又往前几步，背手看着囚笼中抱着膝盖不断呢喃着的少女，“如果任何人站到她面前，都会被视作敌人，那也算是成功了。”
+　　
+　　CF-4366血玫瑰，时铸厂试验场第五代战斗实验体，物理属性，生链模因，模因名称血肉荆棘，可指定敌人施放，被命中对象从骨节之间生长出玫瑰，刺破皮肉，其体内的能量与血肉会源源不断地供给CF-4366作养料，直至命中对象死亡。
+　　
+　　“我好恨、我好恨我自己，我不想、有、这样的、能力……”
+　　今天照旧有研究员来给她注射药剂，她很害怕，却不敢躲开，因为她知道这些研究员中有一个拥有特殊的能力，自己的模因对他们不起作用，因为她知道如果自己反抗，那就会被打到皮开肉绽、体无完肤。
+　　“我好想、再见一次哥哥……”CF-4366又一次抱着自己蜷缩在角落，“可是我的头好痛，我记不起哥哥的样子了。”`
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('chapter');
+        const chapterIndex = chapters.findIndex(chapter => chapter.slug === slug);
+        const chapter = chapterIndex >= 0 ? chapters[chapterIndex] : null;
+
+        const chapterTitle = document.getElementById('chapterTitle');
+        const chapterMeta = document.getElementById('chapterMeta');
+        const chapterCode = document.getElementById('chapterCode');
+        const chapterStatus = document.getElementById('chapterStatus');
+        const prevChapter = document.getElementById('prevChapter');
+        const nextChapter = document.getElementById('nextChapter');
+
+        if (chapter) {
+            document.title = `${chapter.title} - 管理局档案`;
+            chapterTitle.textContent = chapter.title;
+            chapterMeta.textContent = `支线档案 / ${chapter.section}`;
+            chapterCode.textContent = String(chapterIndex + 1).padStart(3, '0');
+            chapterStatus.textContent = articleContents[slug] ? '状态：正文已录入' : '状态：正文待录入';
+        } else {
+            chapterTitle.textContent = '未找到章节档案';
+            chapterMeta.textContent = '支线档案 / 读取异常';
+            chapterStatus.textContent = '状态：档案缺失';
+        }
+
+        if (chapterIndex > 0) {
+            prevChapter.classList.remove('hidden');
+            prevChapter.href = `side-chapter-detail.html?chapter=${encodeURIComponent(chapters[chapterIndex - 1].slug)}`;
+        }
+
+        if (chapterIndex >= 0 && chapterIndex < chapters.length - 1) {
+            nextChapter.classList.remove('hidden');
+            nextChapter.href = `side-chapter-detail.html?chapter=${encodeURIComponent(chapters[chapterIndex + 1].slug)}`;
+        }
+
+        const firstNames = ['Astra', 'Nyx', 'Iris', 'Rune', 'Vega', 'Kira', 'Lumen', 'Sable', 'Orion', 'Lyra'];
+        const lastNames = ['Morrow', 'Vale', 'Cross', 'Hale', 'Drake', 'Keene', 'Ashford', 'Quill', 'Voss', 'Reeve'];
+
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        document.getElementById('statusUser').textContent =
+            `USER: ${pickRandom(firstNames)} ${pickRandom(lastNames)}`.toUpperCase() + ' // 剩余寿命: 100% (安全)';
+
+        const articleBody = document.getElementById('articleBody');
+        const articlePlaceholder = document.getElementById('articlePlaceholder');
+
+        const chapterContent = articleContents[slug];
+        if (chapterContent) {
+            const paragraphs = chapterContent
+                .split(/\n\s*\n/)
+                .map(paragraph => paragraph.trim())
+                .filter(Boolean);
+
+            articleBody.innerHTML = paragraphs
+                .map(paragraph => `<p>${paragraph.replace(/\n/g, '<br>')}</p>`)
+                .join('');
+            articlePlaceholder.style.display = 'none';
+            chapterStatus.textContent = '状态：正文已录入';
+        }
+    </script>
+</body>
+</html>

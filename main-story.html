@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主线剧情 - 管理局档案</title>
+    <style>
+        @font-face {
+            font-family: 'No226';
+            src: url('No.226-ShangShouJiJiaTi-2.ttf') format('truetype');
+            font-display: swap;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'No226', 'Microsoft YaHei', sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            color: #e7fef8;
+            background: #0a0a0c;
+        }
+
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('Black 03.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: hue-rotate(170deg) saturate(78%) brightness(38%) blur(1px);
+            opacity: 0.62;
+            transform: scale(1.03);
+            transform-origin: center;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(49, 92, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(49, 92, 255, 0.06) 1px, transparent 1px),
+                radial-gradient(circle at 50% 35%, rgba(49, 92, 255, 0.08), transparent 55%);
+            background-size: 30px 30px, 30px 30px, auto;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .page {
+            position: relative;
+            z-index: 2;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            padding: 26px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .heading {
+            position: absolute;
+            top: 84px;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #315cff;
+            color: #315cff;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            z-index: 4;
+        }
+
+        .top-bar .blink-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ff003c;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: blink 1s infinite;
+        }
+
+        .heading h1 {
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            color: #dce7ff;
+            margin-bottom: 6px;
+        }
+
+        .heading p {
+            font-size: 0.82rem;
+            color: #8ea8ff;
+        }
+
+        .chapter-list {
+            width: min(1280px, 88vw);
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: center;
+            column-gap: 22px;
+        }
+
+        .chapter-item {
+            width: min(220px, 100%);
+            min-height: 68px;
+            margin: 0 auto;
+            border: 1px solid rgba(49, 92, 255, 0.38);
+            background: rgba(49, 92, 255, 0.09);
+            color: #eaf0ff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+            font-size: clamp(0.98rem, 1.8vw, 1.22rem);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+            --offset: 0px;
+            transform: translateY(var(--offset));
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .chapter-item.stagger-up {
+            --offset: -68px;
+        }
+
+        .chapter-item.stagger-down {
+            --offset: 68px;
+        }
+
+        .chapter-item:hover {
+            transform: translateY(calc(var(--offset) - 2px));
+            border-color: #5b86ff;
+            box-shadow: 0 0 18px rgba(49, 92, 255, 0.24);
+        }
+
+        .chapter-item.disabled {
+            cursor: default;
+            color: #8ea5dc;
+            border-style: dashed;
+            background: rgba(64, 86, 148, 0.16);
+            pointer-events: none;
+        }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #bfd0ff;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+            padding: 6px;
+        }
+
+        .arrow:hover {
+            color: #315cff;
+            transform: translateY(-50%) scale(1.18);
+        }
+
+        .arrow.left { left: 22px; }
+        .arrow.right { right: 22px; }
+        .arrow.hidden { display: none; }
+
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #8ea6e8;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 70px;
+            left: 20px;
+            color: #9eb7ff;
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            z-index: 5;
+        }
+
+        .nav-glitch {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 9;
+        }
+
+        .page.nav-out .nav-glitch {
+            opacity: 1;
+        }
+
+        .page.nav-out {
+            opacity: 0.2;
+            filter: blur(4px) brightness(0.45);
+            transform: scale(1.02);
+            transition: opacity 0.9s ease, filter 0.9s ease, transform 0.9s ease;
+            animation: cover-flicker 0.9s steps(2, end) 1;
+        }
+
+        .page.nav-in {
+            animation: nav-enter-screen 0.78s ease both;
+        }
+
+        .nav-glitch .slice {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background-image: url('Black 03.jpg');
+            background-size: cover;
+            opacity: 0.46;
+            mix-blend-mode: screen;
+            filter: saturate(165%) contrast(125%);
+        }
+
+        .nav-glitch .slice:nth-child(1) { top: 6%; height: 14%; background-position: center 6%; }
+        .nav-glitch .slice:nth-child(2) { top: 25%; height: 18%; background-position: center 25%; }
+        .nav-glitch .slice:nth-child(3) { top: 48%; height: 13%; background-position: center 48%; }
+        .nav-glitch .slice:nth-child(4) { top: 64%; height: 17%; background-position: center 64%; }
+        .nav-glitch .slice:nth-child(5) { top: 84%; height: 10%; background-position: center 84%; }
+
+        .page.nav-out .nav-glitch .slice:nth-child(1) { animation: slice-1 0.9s steps(2, end) 1; }
+        .page.nav-out .nav-glitch .slice:nth-child(2) { animation: slice-2 0.9s steps(2, end) 1; }
+        .page.nav-out .nav-glitch .slice:nth-child(3) { animation: slice-3 0.9s steps(2, end) 1; }
+        .page.nav-out .nav-glitch .slice:nth-child(4) { animation: slice-4 0.9s steps(2, end) 1; }
+        .page.nav-out .nav-glitch .slice:nth-child(5) { animation: slice-5 0.9s steps(2, end) 1; }
+
+        .page.nav-out .nav-glitch::before,
+        .page.nav-out .nav-glitch::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .page.nav-out .nav-glitch::before {
+            background:
+                repeating-linear-gradient(
+                    to bottom,
+                    rgba(255, 255, 255, 0.06) 0px,
+                    rgba(255, 255, 255, 0.06) 2px,
+                    transparent 2px,
+                    transparent 4px
+                );
+            mix-blend-mode: screen;
+            animation: scan-flicker 0.9s steps(2, end) 1;
+        }
+
+        .page.nav-out .nav-glitch::after {
+            background-image: url('Black 03.jpg');
+            background-position: center;
+            background-size: cover;
+            opacity: 0.4;
+            mix-blend-mode: screen;
+            transform: translateX(8px);
+            filter: hue-rotate(170deg) saturate(180%);
+            animation: rgb-shift 0.9s steps(2, end) 1;
+        }
+
+        @keyframes cover-flicker {
+            0% { filter: contrast(1) brightness(1); }
+            20% { filter: contrast(1.3) brightness(1.06); }
+            45% { filter: contrast(1.08) brightness(0.94); }
+            70% { filter: contrast(1.35) brightness(1.02); }
+            100% { filter: contrast(1) brightness(1); }
+        }
+
+        @keyframes rgb-shift {
+            0% { transform: translateX(8px); opacity: 0.35; }
+            25% { transform: translateX(-7px); opacity: 0.42; }
+            50% { transform: translateX(9px); opacity: 0.24; }
+            75% { transform: translateX(-6px); opacity: 0.38; }
+            100% { transform: translateX(0); opacity: 0; }
+        }
+
+        @keyframes scan-flicker {
+            0%, 100% { opacity: 0; }
+            25% { opacity: 0.28; }
+            50% { opacity: 0.12; }
+            75% { opacity: 0.25; }
+        }
+
+        @keyframes slice-1 {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-18px); }
+            55% { transform: translateX(13px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes slice-2 {
+            0% { transform: translateX(0); }
+            30% { transform: translateX(16px); }
+            60% { transform: translateX(-12px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes slice-3 {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-22px); }
+            50% { transform: translateX(15px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes slice-4 {
+            0% { transform: translateX(0); }
+            28% { transform: translateX(20px); }
+            62% { transform: translateX(-14px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes slice-5 {
+            0% { transform: translateX(0); }
+            22% { transform: translateX(-16px); }
+            58% { transform: translateX(11px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes nav-enter-screen {
+            0% { opacity: 0.35; filter: blur(3px) brightness(0.6); transform: scale(1.012); }
+            100% { opacity: 1; filter: blur(0) brightness(1); transform: scale(1); }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 26px 18px;
+            }
+
+            .top-bar {
+                padding: 12px 12px;
+                font-size: 0.72rem;
+                letter-spacing: 1px;
+            }
+
+            .heading {
+                top: 92px;
+            }
+
+            .back-link {
+                top: 66px;
+                left: 12px;
+            }
+
+            .arrow {
+                font-size: 1.02rem;
+            }
+
+            .arrow.left { left: 8px; }
+            .arrow.right { right: 8px; }
+
+            .chapter-list {
+                width: 92%;
+                grid-template-columns: 1fr;
+                row-gap: 12px;
+            }
+
+            .chapter-item {
+                width: 100%;
+                --offset: 0px;
+            }
+
+            .chapter-item.stagger-up,
+            .chapter-item.stagger-down {
+                --offset: 0px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="top-bar">
+            <div><span class="blink-dot"></span> SYSTEM ONLINE // 权限已通过</div>
+            <div id="statusUser">USER: LOADING... // 剩余寿命: 100% (安全)</div>
+        </div>
+
+        <a class="back-link" href="index.html?view=main" aria-label="返回资料库" title="返回资料库">&lt;&lt;</a>
+
+        <div class="heading">
+            <h1 id="storyTitle">主线·序章</h1>
+            <p id="storySubtitle">「相对平静的生活」</p>
+        </div>
+
+        <button id="prevBtn" class="arrow left" aria-label="上一页">&#9664;</button>
+        <button id="nextBtn" class="arrow right" aria-label="下一页">&#9654;</button>
+
+        <section id="chapterList" class="chapter-list" aria-live="polite"></section>
+
+        <div id="pageInfo" class="footer"></div>
+
+        <div class="nav-glitch" aria-hidden="true">
+            <span class="slice"></span>
+            <span class="slice"></span>
+            <span class="slice"></span>
+            <span class="slice"></span>
+            <span class="slice"></span>
+        </div>
+    </main>
+
+    <script>
+        const pageSize = 5;
+        const chapters = [
+            { title: '世界的最初点', slug: 'prologue-1' },
+            { title: '东拼西凑出来的两支小队', slug: 'prologue-2' },
+            { title: '酣畅淋漓的招新', slug: 'prologue-3' },
+            { title: '哟，老乡啊', slug: 'prologue-4' },
+            { title: '大学生？九九成稀罕物！', slug: 'prologue-5' },
+            { title: '第一个任务就是高危？', slug: 'season1-1' },
+            { title: '时骸区', slug: 'season1-2' },
+            { title: '带刺的男孩', slug: 'season1-3' },
+            { title: '未完待续', disabled: true }
+        ];
+
+        const totalPages = Math.ceil(chapters.length / pageSize);
+        let currentPage = 1;
+
+        const chapterList = document.getElementById('chapterList');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageInfo = document.getElementById('pageInfo');
+        const statusUser = document.getElementById('statusUser');
+        const pageRoot = document.querySelector('.page');
+        const backLink = document.querySelector('.back-link');
+        const storyTitle = document.getElementById('storyTitle');
+        const storySubtitle = document.getElementById('storySubtitle');
+        const firstPageTitle = storyTitle.textContent;
+        const firstPageSubtitle = storySubtitle.textContent;
+        let isPageNavigating = false;
+        const navParams = new URLSearchParams(window.location.search);
+        const navFx = navParams.get('fx') === '1';
+
+        const firstNames = ['Astra', 'Nyx', 'Iris', 'Rune', 'Vega', 'Kira', 'Lumen', 'Sable', 'Orion', 'Lyra'];
+        const lastNames = ['Morrow', 'Vale', 'Cross', 'Hale', 'Drake', 'Keene', 'Ashford', 'Quill', 'Voss', 'Reeve'];
+
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function applyRandomUser() {
+            const randomName = `${pickRandom(firstNames)} ${pickRandom(lastNames)}`;
+            statusUser.textContent = `USER: ${randomName.toUpperCase()} // 剩余寿命: 100% (安全)`;
+        }
+
+        function createChapterNode(item) {
+            if (item.disabled) {
+                const div = document.createElement('div');
+                div.className = 'chapter-item disabled';
+                div.textContent = item.title;
+                return div;
+            }
+
+            const a = document.createElement('a');
+            a.className = 'chapter-item';
+            a.href = `chapter-detail.html?chapter=${encodeURIComponent(item.slug)}`;
+            a.textContent = item.title;
+            return a;
+        }
+
+        function createEmptyNode() {
+            const div = document.createElement('div');
+            div.className = 'chapter-item disabled';
+            div.textContent = '——';
+            return div;
+        }
+
+        function renderPage() {
+            chapterList.innerHTML = '';
+
+            const start = (currentPage - 1) * pageSize;
+            const currentItems = chapters.slice(start, start + pageSize);
+
+            currentItems.forEach((item, index) => {
+                const node = createChapterNode(item);
+                node.classList.add(index % 2 === 0 ? 'stagger-up' : 'stagger-down');
+                chapterList.appendChild(node);
+            });
+
+            while (chapterList.children.length < pageSize) {
+                const emptyNode = createEmptyNode();
+                emptyNode.classList.add(chapterList.children.length % 2 === 0 ? 'stagger-up' : 'stagger-down');
+                chapterList.appendChild(emptyNode);
+            }
+
+            prevBtn.classList.toggle('hidden', currentPage === 1);
+            nextBtn.classList.toggle('hidden', currentPage === totalPages);
+            pageInfo.textContent = `第 ${currentPage} / ${totalPages} 页`;
+
+            if (storyTitle) {
+                storyTitle.textContent = currentPage === 2 ? '主线·第一季' : firstPageTitle;
+            }
+
+            if (storySubtitle) {
+                storySubtitle.textContent = currentPage === 2 ? '「告别过去」' : firstPageSubtitle;
+            }
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage -= 1;
+                renderPage();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage += 1;
+                renderPage();
+            }
+        });
+
+        if (backLink) {
+            backLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                if (isPageNavigating) return;
+                isPageNavigating = true;
+
+                pageRoot.classList.add('nav-out');
+                const target = backLink.getAttribute('href') || 'index.html?view=main';
+                const targetUrl = new URL(target, window.location.href);
+                targetUrl.searchParams.set('fx', '1');
+
+                setTimeout(() => {
+                    window.location.href = targetUrl.toString();
+                }, 900);
+            });
+        }
+
+        if (navFx) {
+            pageRoot.classList.add('nav-in');
+            setTimeout(() => {
+                pageRoot.classList.remove('nav-in');
+            }, 800);
+        }
+
+        applyRandomUser();
+        renderPage();
+    </script>
+</body>
+</html>
